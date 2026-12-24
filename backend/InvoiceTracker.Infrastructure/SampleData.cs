@@ -6,6 +6,16 @@ namespace InvoiceTracker.Infrastructure;
 /// <summary>Made-up clients and invoices, so the app has something to show on the first run.</summary>
 public static class SampleData
 {
+    /// <summary>Deletes everything and adds the sample data again.</summary>
+    public static async Task ResetAsync(AppDbContext db, DateOnly today)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        await db.Invoices.ExecuteDeleteAsync(); // Their lines are deleted with them.
+        await db.Clients.ExecuteDeleteAsync();
+        await AddIfEmptyAsync(db, today);
+        await transaction.CommitAsync();
+    }
+
     public static async Task AddIfEmptyAsync(AppDbContext db, DateOnly today)
     {
         if (await db.Clients.AnyAsync())

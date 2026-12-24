@@ -1,3 +1,10 @@
+@if (demoMode()) {
+  <p class="bg-amber-100 px-4 py-2 text-center text-sm text-amber-900 print:hidden">
+    This is a shared demo with made-up data. Try anything you like, but don't enter real details. It
+    resets every hour.
+  </p>
+}
+
 <header class="border-b border-slate-200 bg-white print:hidden">
   <nav class="mx-auto flex max-w-5xl items-center gap-6 px-4 py-4">
     <a routerLink="/" class="font-semibold text-teal-800">Invoice Tracker</a>

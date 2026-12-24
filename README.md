@@ -40,6 +40,12 @@ npm start
 
 Then open http://localhost:4200. The first run creates the database and adds sample data.
 
+## Live demo setup
+
+The `Dockerfile` builds the Angular app and the API into one site, and `render.yaml` has the settings to run it on [Render](https://render.com).
+
+Setting `DemoMode` to `true` makes it suitable for the public. It shows a banner, puts the sample data back every hour and limits how fast visitors can make changes.
+
 ## How the code is organised
 
 The back end follows Clean Architecture. The domain and application projects don't depend on the database or the web framework.
@@ -76,4 +82,4 @@ The Angular app is in `frontend/src/app`, with one folder for invoices and one f
 
 ## Limits
 
-This version has no login, so it is meant for one person on their own computer. It works in euros only, and "Mark as sent" records the status but doesn't email the client.
+This version has no login, so it is meant for one person on their own computer, or as a demo with made-up data. It works in euros only, and "Mark as sent" records the status but doesn't email the client.

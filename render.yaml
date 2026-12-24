@@ -1,0 +1,11 @@
+# Settings for the live demo on Render.
+services:
+  - type: web
+    name: invoice-tracker
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/settings
+    envVars:
+      - key: DemoMode
+        value: "true"

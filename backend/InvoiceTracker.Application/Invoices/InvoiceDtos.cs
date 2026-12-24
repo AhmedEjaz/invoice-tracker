@@ -47,7 +47,7 @@ public record SaveInvoiceRequest(
     DateOnly IssueDate,
     DateOnly DueDate,
     [Range(0, 100)] decimal TaxRate,
-    [Required] List<SaveInvoiceLineRequest> Lines) : IValidatableObject
+    [Required, MaxLength(50)] List<SaveInvoiceLineRequest> Lines) : IValidatableObject
 {
     public IEnumerable<ValidationResult> Validate(ValidationContext context)
     {
