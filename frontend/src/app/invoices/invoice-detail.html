@@ -1,0 +1,96 @@
+<a routerLink="/invoices" class="text-sm text-teal-700 underline print:hidden">Back to invoices</a>
+
+@if (error()) {
+  <p class="error mt-4" role="alert">{{ error() }}</p>
+}
+
+@if (invoice(); as invoice) {
+  <div class="my-6 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <h1 class="text-2xl font-semibold">{{ invoice.number ?? 'Draft #' + invoice.id }}</h1>
+      <app-status-badge [status]="invoice.status" />
+    </div>
+
+    <div class="flex flex-wrap gap-2 print:hidden">
+      @switch (invoice.status) {
+        @case ('Draft') {
+          <button type="button" class="btn btn-danger" [disabled]="busy()" (click)="delete()">
+            Delete
+          </button>
+          <a [routerLink]="['/invoices', invoice.id, 'edit']" class="btn">Edit</a>
+          <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="send()">
+            Mark as sent
+          </button>
+        }
+        @case ('Paid') {
+          <button type="button" class="btn" (click)="print()">Print or save as PDF</button>
+        }
+        @default {
+          <button type="button" class="btn" (click)="print()">Print or save as PDF</button>
+          <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="markPaid()">
+            Mark as paid
+          </button>
+        }
+      }
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="mb-6 flex flex-wrap justify-between gap-6 text-sm">
+      <div>
+        <p class="text-slate-500">Bill to</p>
+        <p class="font-medium">{{ invoice.clientName }}</p>
+        <p>{{ invoice.clientEmail }}</p>
+        @if (invoice.clientTaxNumber) {
+          <p>Tax number: {{ invoice.clientTaxNumber }}</p>
+        }
+      </div>
+      <dl class="grid grid-cols-2 gap-x-6 gap-y-1">
+        <dt class="text-slate-500">Issued</dt>
+        <dd>{{ invoice.issueDate | date: 'd MMM y' }}</dd>
+        <dt class="text-slate-500">Due</dt>
+        <dd>{{ invoice.dueDate | date: 'd MMM y' }}</dd>
+        @if (invoice.paidOn) {
+          <dt class="text-slate-500">Paid</dt>
+          <dd>{{ invoice.paidOn | date: 'd MMM y' }}</dd>
+        }
+      </dl>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="table w-full">
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th class="number">Quantity</th>
+            <th class="number">Unit price</th>
+            <th class="number">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of invoice.lines; track $index) {
+            <tr>
+              <td>{{ line.description }}</td>
+              <td class="number">{{ line.quantity }}</td>
+              <td class="number">{{ line.unitPrice | currency: 'EUR' }}</td>
+              <td class="number">{{ line.total | currency: 'EUR' }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4">No lines yet. Edit the draft to add some.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <dl class="mt-6 ml-auto grid max-w-xs grid-cols-2 gap-y-1 text-sm">
+      <dt>Subtotal</dt>
+      <dd class="text-right tabular-nums">{{ invoice.subtotal | currency: 'EUR' }}</dd>
+      <dt>Tax ({{ invoice.taxRate }}%)</dt>
+      <dd class="text-right tabular-nums">{{ invoice.tax | currency: 'EUR' }}</dd>
+      <dt class="font-semibold">Total</dt>
+      <dd class="text-right font-semibold tabular-nums">{{ invoice.total | currency: 'EUR' }}</dd>
+    </dl>
+  </div>
+}

@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="InvoiceTracker.Api/InvoiceTracker.Api.csproj" />
+  <Project Path="InvoiceTracker.Application/InvoiceTracker.Application.csproj" />
+  <Project Path="InvoiceTracker.Domain/InvoiceTracker.Domain.csproj" />
+  <Project Path="InvoiceTracker.Infrastructure/InvoiceTracker.Infrastructure.csproj" />
+</Solution>

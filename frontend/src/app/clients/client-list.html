@@ -1,0 +1,61 @@
+<h1 class="mb-6 text-2xl font-semibold">Clients</h1>
+
+@if (error()) {
+  <p class="error mb-6" role="alert">{{ error() }}</p>
+}
+
+<div class="grid items-start gap-6 md:grid-cols-3">
+  <div class="card overflow-x-auto md:col-span-2">
+    <table class="table w-full">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Tax number</th>
+          <th><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (client of clients(); track client.id) {
+          <tr>
+            <td class="font-medium">{{ client.name }}</td>
+            <td>{{ client.email }}</td>
+            <td>{{ client.taxNumber ?? 'None' }}</td>
+            <td class="text-right whitespace-nowrap">
+              <button type="button" class="text-teal-700 underline" (click)="edit(client)">
+                Edit
+              </button>
+              <button type="button" class="ml-3 text-red-700 underline" (click)="delete(client)">
+                Delete
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4">No clients yet. Add your first one with the form.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <form class="card space-y-4" [formGroup]="form" (ngSubmit)="save()">
+    <h2 class="font-semibold">{{ editingId() === null ? 'Add a client' : 'Edit client' }}</h2>
+    <label class="block text-sm">Name <input class="field" formControlName="name" /></label>
+    <label class="block text-sm"
+      >Email <input class="field" type="email" formControlName="email"
+    /></label>
+    <label class="block text-sm"
+      >Tax number (optional) <input class="field" formControlName="taxNumber"
+    /></label>
+    @if (form.touched && form.invalid) {
+      <p class="text-sm text-red-700">Enter a name and a valid email address.</p>
+    }
+    <div class="flex gap-2">
+      <button class="btn btn-primary">Save client</button>
+      @if (editingId() !== null) {
+        <button type="button" class="btn" (click)="clearForm()">Cancel</button>
+      }
+    </div>
+  </form>
+</div>

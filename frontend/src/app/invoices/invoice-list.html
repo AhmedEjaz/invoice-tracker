@@ -1,0 +1,85 @@
+<div class="mb-6 flex items-center justify-between">
+  <h1 class="text-2xl font-semibold">Invoices</h1>
+  <a routerLink="/invoices/new" class="btn btn-primary">New invoice</a>
+</div>
+
+@if (error()) {
+  <p class="error mb-6" role="alert">{{ error() }}</p>
+}
+
+@if (summary(); as summary) {
+  <dl class="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+    <div class="card">
+      <dt class="text-sm text-slate-500">Outstanding</dt>
+      <dd class="mt-1 text-xl font-semibold">{{ summary.outstanding | currency: 'EUR' }}</dd>
+    </div>
+    <div class="card">
+      <dt class="text-sm text-slate-500">Of which overdue</dt>
+      <dd class="mt-1 text-xl font-semibold text-red-700">
+        {{ summary.overdue | currency: 'EUR' }}
+      </dd>
+    </div>
+    <div class="card">
+      <dt class="text-sm text-slate-500">Paid this year</dt>
+      <dd class="mt-1 text-xl font-semibold">{{ summary.paidThisYear | currency: 'EUR' }}</dd>
+    </div>
+    <div class="card">
+      <dt class="text-sm text-slate-500">Drafts</dt>
+      <dd class="mt-1 text-xl font-semibold">{{ summary.drafts }}</dd>
+    </div>
+  </dl>
+}
+
+<div class="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter by status">
+  @for (filter of filters; track filter.label) {
+    <button
+      type="button"
+      class="btn"
+      [class.btn-primary]="selected() === filter.status"
+      [attr.aria-pressed]="selected() === filter.status"
+      (click)="show(filter.status)"
+    >
+      {{ filter.label }}
+    </button>
+  }
+</div>
+
+@if (invoices(); as invoices) {
+  <div class="card overflow-x-auto">
+    <table class="table w-full">
+      <thead>
+        <tr>
+          <th>Invoice</th>
+          <th>Client</th>
+          <th>Issued</th>
+          <th>Due</th>
+          <th>Status</th>
+          <th class="number">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (invoice of invoices; track invoice.id) {
+          <tr>
+            <td class="whitespace-nowrap">
+              <a
+                [routerLink]="['/invoices', invoice.id]"
+                class="font-medium text-teal-700 underline"
+              >
+                {{ invoice.number ?? 'Draft #' + invoice.id }}
+              </a>
+            </td>
+            <td>{{ invoice.clientName }}</td>
+            <td class="whitespace-nowrap">{{ invoice.issueDate | date: 'd MMM y' }}</td>
+            <td class="whitespace-nowrap">{{ invoice.dueDate | date: 'd MMM y' }}</td>
+            <td><app-status-badge [status]="invoice.status" /></td>
+            <td class="number">{{ invoice.total | currency: 'EUR' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6">No invoices here.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

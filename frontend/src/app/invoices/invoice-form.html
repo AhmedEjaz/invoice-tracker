@@ -1,0 +1,74 @@
+<h1 class="mb-6 text-2xl font-semibold">
+  {{ invoiceId() === null ? 'New invoice' : 'Edit draft' }}
+</h1>
+
+@if (error()) {
+  <p class="error mb-6" role="alert">{{ error() }}</p>
+}
+
+<form class="card" [formGroup]="form" (ngSubmit)="save()">
+  <div class="grid gap-4 md:grid-cols-4">
+    <label class="block text-sm">
+      Client
+      <select class="field" formControlName="clientId">
+        <option [ngValue]="0" disabled>Choose a client</option>
+        @for (client of clients(); track client.id) {
+          <option [ngValue]="client.id">{{ client.name }}</option>
+        }
+      </select>
+    </label>
+    <label class="block text-sm"
+      >Issue date <input class="field" type="date" formControlName="issueDate"
+    /></label>
+    <label class="block text-sm"
+      >Due date <input class="field" type="date" formControlName="dueDate"
+    /></label>
+    <label class="block text-sm"
+      >Tax rate (%) <input class="field" type="number" step="any" formControlName="taxRate"
+    /></label>
+  </div>
+
+  <h2 class="mt-8 mb-3 font-semibold">Lines</h2>
+  <div class="space-y-3" formArrayName="lines">
+    @for (line of lines.controls; track line; let i = $index) {
+      <div
+        class="grid grid-cols-2 items-end gap-3 md:grid-cols-[1fr_7rem_9rem_auto]"
+        [formGroupName]="i"
+      >
+        <label class="col-span-2 block text-sm md:col-span-1">
+          Description <input class="field" formControlName="description" />
+        </label>
+        <label class="block text-sm"
+          >Quantity <input class="field" type="number" step="any" formControlName="quantity"
+        /></label>
+        <label class="block text-sm"
+          >Unit price (€) <input class="field" type="number" step="any" formControlName="unitPrice"
+        /></label>
+        <button type="button" class="btn btn-danger" (click)="removeLine(i)">Remove</button>
+      </div>
+    } @empty {
+      <p class="text-sm">No lines yet. You need at least one before you can send the invoice.</p>
+    }
+  </div>
+  <button type="button" class="btn mt-4" (click)="addLine()">Add line</button>
+
+  <dl class="mt-6 ml-auto grid max-w-xs grid-cols-2 gap-y-1 text-sm">
+    <dt>Subtotal</dt>
+    <dd class="text-right tabular-nums">{{ preview().subtotal | currency: 'EUR' }}</dd>
+    <dt>Tax</dt>
+    <dd class="text-right tabular-nums">{{ preview().tax | currency: 'EUR' }}</dd>
+    <dt class="font-semibold">Total</dt>
+    <dd class="text-right font-semibold tabular-nums">{{ preview().total | currency: 'EUR' }}</dd>
+  </dl>
+
+  @if (form.touched && form.invalid) {
+    <p class="mt-4 text-sm text-red-700">Choose a client and check the fields marked in red.</p>
+  }
+
+  <div class="mt-6 flex gap-2">
+    <button class="btn btn-primary" [disabled]="saving()">Save draft</button>
+    <a [routerLink]="invoiceId() === null ? ['/invoices'] : ['/invoices', invoiceId()]" class="btn"
+      >Cancel</a
+    >
+  </div>
+</form>
