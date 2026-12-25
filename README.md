@@ -4,6 +4,8 @@ A small web app for freelancers to create invoices, send them and keep track of 
 
 I built it as a portfolio project to show .NET and Angular working together. The clients and invoices in it are made up.
 
+**[Try the live demo](https://invoice-tracker-lk0c.onrender.com)**. It runs on free hosting, so the first visit can take about a minute to load.
+
 ![The invoice list, with totals for outstanding, overdue and paid invoices](docs/invoices.png)
 
 ## What it does
